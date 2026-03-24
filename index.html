@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<title>Missions</title>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+/* ========== COSMIC CSS FRAMEWORK ========== */
+
+/* Rocket cursor (base64 SVG) */
+*, *::before, *::after {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E") 4 4, auto;
+  box-sizing: border-box;
+}
+
+:root {
+  --void: #0a0a1a;
+  --nebula: #12122a;
+  --star-dust: #1e1e3f;
+  --cosmic-purple: #7b2fbe;
+  --plasma-blue: #00d4ff;
+  --solar-orange: #ff6b35;
+  --supernova: #ff2d95;
+  --starlight: #e0e0ff;
+  --dim-star: #8888aa;
+  --success-green: #00ff88;
+  --glow: 0 0 12px rgba(0, 212, 255, 0.3);
+  --glow-strong: 0 0 20px rgba(0, 212, 255, 0.5);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--void);
+  color: var(--starlight);
+  font-family: 'Courier New', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Starfield background */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1px 1px at 50% 10%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.9), transparent),
+    radial-gradient(1px 1px at 15% 85%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1px 1px at 45% 45%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1px 1px at 80% 15%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 60% 70%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(2px 2px at 25% 35%, rgba(0,212,255,0.4), transparent),
+    radial-gradient(2px 2px at 75% 55%, rgba(123,47,190,0.4), transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  min-height: 100vh;
+}
+
+/* ---- Typography ---- */
+h1, h2, h3 { margin: 0; font-weight: 700; }
+
+h1 {
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, var(--plasma-blue), var(--supernova));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+h2 { font-size: 1.2rem; color: var(--plasma-blue); }
+
+.dim { color: var(--dim-star); font-size: 0.85rem; }
+
+/* ---- Layout helpers ---- */
+.flex-col { display: flex; flex-direction: column; }
+.flex-row { display: flex; flex-direction: row; align-items: center; }
+.gap-sm { gap: 8px; }
+.gap-md { gap: 16px; }
+.gap-lg { gap: 24px; }
+.wrap { flex-wrap: wrap; }
+
+/* ---- Cosmic card ---- */
+.card {
+  background: var(--nebula);
+  border: 1px solid var(--star-dust);
+  border-radius: 8px;
+  padding: 16px;
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--cosmic-purple);
+  box-shadow: var(--glow);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--star-dust);
+  border-radius: 6px;
+  background: var(--nebula);
+  color: var(--starlight);
+  font-family: inherit;
+  font-size: 0.85rem;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--plasma-blue);
+  box-shadow: var(--glow);
+  transform: translateY(-1px);
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--cosmic-purple), #5a1f94);
+  border-color: var(--cosmic-purple);
+}
+.btn--primary:hover { border-color: var(--plasma-blue); }
+
+.btn--danger {
+  border-color: var(--supernova);
+  color: var(--supernova);
+}
+.btn--danger:hover {
+  background: rgba(255, 45, 149, 0.15);
+  box-shadow: 0 0 12px rgba(255, 45, 149, 0.3);
+}
+
+.btn--success {
+  border-color: var(--success-green);
+  color: var(--success-green);
+}
+.btn--success:hover {
+  background: rgba(0, 255, 136, 0.1);
+  box-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+}
+
+.btn--sm { padding: 4px 10px; font-size: 0.8rem; }
+.btn--ghost { border-color: transparent; background: transparent; }
+.btn--ghost:hover { border-color: var(--star-dust); }
+
+/* ---- Inputs ---- */
+input[type="text"], textarea {
+  background: var(--void);
+  border: 1px solid var(--star-dust);
+  border-radius: 6px;
+  color: var(--starlight);
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 10px 12px;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+
+input[type="text"]:focus, textarea:focus {
+  outline: none;
+  border-color: var(--plasma-blue);
+  box-shadow: var(--glow);
+}
+
+textarea { resize: vertical; min-height: 60px; }
+
+input[type="text"]::placeholder, textarea::placeholder { color: var(--dim-star); }
+
+/* File input styling */
+.file-input-wrapper {
+  position: relative;
+  display: inline-flex;
+}
+
+.file-input-wrapper input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Media thumb ---- */
+.media-thumb {
+  position: relative;
+  display: inline-flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--star-dust);
+}
+
+.media-thumb img, .media-thumb video {
+  max-height: 80px;
+  max-width: 120px;
+  object-fit: cover;
+  display: block;
+}
+
+.media-thumb .remove-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: rgba(10,10,26,0.8);
+  border: 1px solid var(--supernova);
+  color: var(--supernova);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  padding: 0;
+}
+
+/* ---- Breadcrumb ---- */
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.breadcrumb span {
+  color: var(--dim-star);
+  transition: color 0.15s;
+}
+
+.breadcrumb span.clickable:hover {
+  color: var(--plasma-blue);
+  text-decoration: underline;
+}
+
+.breadcrumb .sep { color: var(--star-dust); margin: 0 2px; }
+.breadcrumb .current { color: var(--plasma-blue); font-weight: bold; }
+
+/* ---- Mission item ---- */
+.mission-item { position: relative; }
+
+.mission-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--starlight);
+  word-break: break-word;
+}
+
+.mission-desc {
+  color: var(--dim-star);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mission-media {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mission-media img, .mission-media video {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: 6px;
+  border: 1px solid var(--star-dust);
+}
+
+.mission-links a {
+  color: var(--plasma-blue);
+  font-size: 0.85rem;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.mission-links a:hover { text-decoration: underline; }
+
+.child-count {
+  font-size: 0.75rem;
+  color: var(--dim-star);
+  background: var(--star-dust);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+/* ---- Form panel ---- */
+.form-panel {
+  background: var(--nebula);
+  border: 1px solid var(--cosmic-purple);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+/* ---- Empty state ---- */
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--dim-star);
+}
+
+.empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+/* ---- Animations ---- */
+.fade-enter-active { animation: fadeIn 0.2s ease; }
+.fade-leave-active { animation: fadeOut 0.15s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--star-dust); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--cosmic-purple); }
+
+/* ---- Header ---- */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--star-dust);
+}
+
+.header-info .flex-row { gap: 12px; align-items: baseline; }
+
+/* ---- Focused mission banner ---- */
+.focused-banner {
+  background: linear-gradient(135deg, rgba(123,47,190,0.15), rgba(0,212,255,0.08));
+  border: 1px solid var(--cosmic-purple);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.focused-banner .mission-desc { margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-info flex-col gap-sm">
+      <h1>MISSIONS</h1>
+      <div class="breadcrumb" v-if="path.length > 0">
+        <span class="clickable" @click="navigateTo(-1)">HQ</span>
+        <template v-for="(node, i) in pathNodes" :key="node.id">
+          <span class="sep">&rsaquo;</span>
+          <span
+            :class="i === pathNodes.length - 1 ? 'current' : 'clickable'"
+            @click="i < pathNodes.length - 1 && navigateTo(i)"
+          >{{ node.name }}</span>
+        </template>
+      </div>
+      <span class="dim" v-else>Mission Control HQ</span>
+    </div>
+    <button class="btn btn--sm btn--ghost" @click="showHelp = !showHelp" title="Help">?</button>
+  </div>
+
+  <!-- Help -->
+  <div v-if="showHelp" class="card gap-sm flex-col" style="margin-bottom: 20px;">
+    <h2>How it works</h2>
+    <p class="dim" style="line-height:1.5; margin:0;">
+      Each <strong style="color:var(--plasma-blue);">mission</strong> can contain sub-missions. Click <strong style="color:var(--plasma-blue);">Focus</strong> to drill into a mission and see its children. Use the breadcrumb to navigate back up. Complete or remove all sub-missions to return to the parent level. Only a name is required &mdash; description, media files, and links are optional.
+    </p>
+    <button class="btn btn--sm" @click="showHelp = false">Got it</button>
+  </div>
+
+  <!-- Focused mission banner (when drilled in) -->
+  <div v-if="currentNode" class="focused-banner">
+    <div class="flex-row" style="justify-content: space-between;">
+      <h2>{{ currentNode.name }}</h2>
+      <button class="btn btn--sm btn--ghost" @click="navigateUp">Back up</button>
+    </div>
+    <div v-if="currentNode.description" class="mission-desc">{{ currentNode.description }}</div>
+    <div v-if="currentNode.media && currentNode.media.length" class="mission-media" style="margin-top:8px;">
+      <template v-for="(m, i) in currentNode.media" :key="i">
+        <video v-if="isVideoType(m.type)" :src="resolvedUrls[m.id] || ''" controls></video>
+        <img v-else :src="resolvedUrls[m.id] || ''" alt="media" />
+      </template>
+    </div>
+    <div v-if="currentNode.links && currentNode.links.length" class="mission-links flex-row gap-sm wrap" style="margin-top:6px;">
+      <a v-for="(l, i) in currentNode.links" :key="i" :href="l" target="_blank" rel="noopener">{{ l }}</a>
+    </div>
+  </div>
+
+  <!-- Add mission form -->
+  <div class="form-panel flex-col gap-sm" style="margin-bottom: 20px;">
+    <div class="flex-row gap-sm" style="flex-wrap:wrap;">
+      <input
+        type="text"
+        v-model="form.name"
+        placeholder="Mission name *"
+        @keydown.enter="addMission"
+        style="flex:1; min-width:180px;"
+      />
+      <button class="btn btn--primary" @click="addMission" :disabled="!form.name.trim()">+ Launch</button>
+      <button class="btn btn--sm btn--ghost" @click="showFormExtras = !showFormExtras">
+        {{ showFormExtras ? 'Less' : 'More' }}
+      </button>
+    </div>
+    <template v-if="showFormExtras">
+      <textarea v-model="form.description" placeholder="Mission briefing (optional)"></textarea>
+
+      <!-- Media: file picker + URL input -->
+      <div class="flex-row gap-sm wrap">
+        <div class="file-input-wrapper">
+          <button class="btn btn--sm">Attach files</button>
+          <input type="file" accept="image/*,video/*" multiple @change="onFilesSelected" />
+        </div>
+        <span class="dim">or</span>
+        <input
+          type="text"
+          v-model="form.mediaUrl"
+          placeholder="Paste media URL + Enter"
+          @keydown.enter.prevent="addMediaUrl"
+          style="flex:1; min-width:150px;"
+        />
+      </div>
+      <!-- Media previews -->
+      <div v-if="form.mediaPreviews.length" class="flex-row gap-sm wrap">
+        <div v-for="(p, i) in form.mediaPreviews" :key="i" class="media-thumb">
+          <video v-if="isVideoType(p.type)" :src="p.url" style="max-height:80px;max-width:120px;"></video>
+          <img v-else :src="p.url" alt="preview" />
+          <button class="remove-badge" @click="removeFormMedia(i)">x</button>
+        </div>
+      </div>
+
+      <input type="text" v-model="form.linkInput" placeholder="Link URL (press Enter to add)" @keydown.enter.prevent="addLink" />
+      <div v-if="form.links.length" class="flex-row gap-sm wrap">
+        <span v-for="(l, i) in form.links" :key="i" class="dim" style="display:inline-flex;align-items:center;gap:4px;">
+          {{ truncate(l, 30) }}
+          <button class="btn btn--sm btn--ghost btn--danger" @click="form.links.splice(i,1)" style="padding:2px 4px;">x</button>
+        </span>
+      </div>
+    </template>
+  </div>
+
+  <!-- Mission list -->
+  <div class="flex-col gap-md">
+    <transition-group name="fade">
+      <div
+        v-for="mission in currentChildren"
+        :key="mission.id"
+        class="card mission-item flex-col gap-sm"
+      >
+        <div class="flex-row" style="justify-content: space-between; gap: 8px;">
+          <div class="flex-col gap-sm" style="flex:1; min-width:0;">
+            <div class="flex-row gap-sm">
+              <span class="mission-title">{{ mission.name }}</span>
+              <span v-if="mission.children.length" class="child-count">{{ mission.children.length }} sub</span>
+            </div>
+            <div v-if="mission.description" class="mission-desc">{{ mission.description }}</div>
+          </div>
+        </div>
+
+        <!-- Media -->
+        <div v-if="mission.media && mission.media.length" class="mission-media">
+          <template v-for="(m, i) in mission.media" :key="i">
+            <video v-if="isVideoType(m.type)" :src="resolvedUrls[m.id] || ''" controls style="max-width:200px;"></video>
+            <img v-else :src="resolvedUrls[m.id] || ''" alt="media" style="max-width:200px;" />
+          </template>
+        </div>
+
+        <!-- Links -->
+        <div v-if="mission.links && mission.links.length" class="mission-links flex-row gap-sm wrap">
+          <a v-for="(l, i) in mission.links" :key="i" :href="l" target="_blank" rel="noopener">{{ l }}</a>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex-row gap-sm wrap" style="margin-top: 4px;">
+          <button class="btn btn--sm btn--primary" @click="focusMission(mission)">Focus</button>
+          <button class="btn btn--sm btn--success" @click="completeMission(mission)">Complete</button>
+          <button class="btn btn--sm btn--danger" @click="removeMission(mission)">Remove</button>
+        </div>
+      </div>
+    </transition-group>
+
+    <!-- Empty state -->
+    <div v-if="currentChildren.length === 0" class="empty-state">
+      <div class="icon">&#x1F6F8;</div>
+      <p>No missions at this level.</p>
+      <p class="dim">Launch a new mission above to get started.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp, ref, computed, watch, reactive, onMounted, onBeforeUnmount } = Vue;
+
+const STORAGE_KEY = 'missions-data';
+const PATH_KEY = 'missions-path';
+const DB_NAME = 'missions-media-db';
+const DB_VERSION = 1;
+const STORE_NAME = 'media';
+
+// ========== IndexedDB helpers ==========
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function putMedia(id, blob, type, name) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put({ id, blob, type, name });
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+async function getMedia(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(id);
+    req.onsuccess = () => { db.close(); resolve(req.result || null); };
+    req.onerror = () => { db.close(); reject(req.error); };
+  });
+}
+
+async function deleteMedia(id) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+
+// ========== Utilities ==========
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function loadPath() {
+  try {
+    const raw = localStorage.getItem(PATH_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+// ========== App ==========
+
+createApp({
+  setup() {
+    const missions = ref(loadData());
+    const path = ref(loadPath());
+    const showHelp = ref(false);
+    const showFormExtras = ref(false);
+    // Map of mediaId -> blob URL for rendering
+    const resolvedUrls = reactive({});
+    // Track blob URLs we created so we can revoke them
+    const blobUrlsToRevoke = [];
+
+    const form = reactive({
+      name: '',
+      description: '',
+      // Each entry: { id, blob, type, name, url (preview blob url) }
+      mediaPreviews: [],
+      mediaUrl: '',
+      links: [],
+      linkInput: '',
+    });
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(missions.value));
+      localStorage.setItem(PATH_KEY, JSON.stringify(path.value));
+    }
+
+    // ---- Tree traversal ----
+
+    function getNodeByPath(ids) {
+      let nodes = missions.value;
+      let node = null;
+      for (const id of ids) {
+        node = nodes.find(n => n.id === id);
+        if (!node) return null;
+        nodes = node.children;
+      }
+      return node;
+    }
+
+    function getChildrenByPath(ids) {
+      if (ids.length === 0) return missions.value;
+      const node = getNodeByPath(ids);
+      return node ? node.children : [];
+    }
+
+    const currentNode = computed(() => {
+      if (path.value.length === 0) return null;
+      return getNodeByPath(path.value);
+    });
+
+    const currentChildren = computed(() => {
+      return getChildrenByPath(path.value);
+    });
+
+    const pathNodes = computed(() => {
+      const nodes = [];
+      for (let i = 0; i < path.value.length; i++) {
+        const node = getNodeByPath(path.value.slice(0, i + 1));
+        if (node) nodes.push(node);
+      }
+      return nodes;
+    });
+
+    // Validate path on load
+    function validatePath() {
+      for (let i = 0; i < path.value.length; i++) {
+        const node = getNodeByPath(path.value.slice(0, i + 1));
+        if (!node) {
+          path.value = path.value.slice(0, i);
+          save();
+          return;
+        }
+      }
+    }
+    validatePath();
+
+    // ---- Media resolution ----
+
+    // Resolve a single media entry to a displayable URL
+    async function resolveMediaUrl(mediaEntry) {
+      if (resolvedUrls[mediaEntry.id]) return;
+      if (mediaEntry.source === 'url') {
+        // External URL — just use it directly
+        resolvedUrls[mediaEntry.id] = mediaEntry.url;
+      } else {
+        // Blob stored in IndexedDB
+        const record = await getMedia(mediaEntry.id);
+        if (record && record.blob) {
+          const url = URL.createObjectURL(record.blob);
+          blobUrlsToRevoke.push(url);
+          resolvedUrls[mediaEntry.id] = url;
+        }
+      }
+    }
+
+    // Resolve all media visible on the current screen
+    async function resolveVisibleMedia() {
+      const toResolve = [];
+      // Current node's media
+      if (currentNode.value && currentNode.value.media) {
+        toResolve.push(...currentNode.value.media);
+      }
+      // Children's media
+      for (const child of currentChildren.value) {
+        if (child.media) toResolve.push(...child.media);
+      }
+      await Promise.all(toResolve.map(m => resolveMediaUrl(m)));
+    }
+
+    // Re-resolve when path or children change
+    watch([path, currentChildren], () => { resolveVisibleMedia(); }, { deep: true, immediate: true });
+    onMounted(() => { resolveVisibleMedia(); });
+
+    onBeforeUnmount(() => {
+      blobUrlsToRevoke.forEach(u => URL.revokeObjectURL(u));
+    });
+
+    // ---- Form: media handling ----
+
+    function onFilesSelected(e) {
+      const files = e.target.files;
+      if (!files) return;
+      for (const file of files) {
+        const id = generateId();
+        const url = URL.createObjectURL(file);
+        blobUrlsToRevoke.push(url);
+        form.mediaPreviews.push({
+          id,
+          blob: file,
+          type: file.type,
+          name: file.name,
+          url,
+          source: 'file',
+        });
+      }
+      // Reset file input so the same file can be re-selected
+      e.target.value = '';
+    }
+
+    function addMediaUrl() {
+      const raw = form.mediaUrl.trim();
+      if (!raw) return;
+      const id = generateId();
+      const type = guessTypeFromUrl(raw);
+      form.mediaPreviews.push({
+        id,
+        blob: null,
+        type,
+        name: raw,
+        url: raw,
+        source: 'url',
+      });
+      form.mediaUrl = '';
+    }
+
+    function guessTypeFromUrl(url) {
+      if (/\.(mp4|webm|ogg|mov)(\?|$)/i.test(url)) return 'video/mp4';
+      return 'image/unknown';
+    }
+
+    function removeFormMedia(index) {
+      const item = form.mediaPreviews[index];
+      if (item.source === 'file') {
+        URL.revokeObjectURL(item.url);
+      }
+      form.mediaPreviews.splice(index, 1);
+    }
+
+    // ---- CRUD ----
+
+    async function addMission() {
+      const name = form.name.trim();
+      if (!name) return;
+
+      // Store blobs in IndexedDB, build media refs
+      const mediaRefs = [];
+      for (const p of form.mediaPreviews) {
+        if (p.source === 'file') {
+          await putMedia(p.id, p.blob, p.type, p.name);
+          mediaRefs.push({ id: p.id, type: p.type, name: p.name, source: 'file' });
+        } else {
+          mediaRefs.push({ id: p.id, type: p.type, name: p.name, source: 'url', url: p.url });
+        }
+      }
+
+      const m = {
+        id: generateId(),
+        name,
+        description: form.description.trim(),
+        media: mediaRefs,
+        links: [...form.links],
+        children: [],
+      };
+
+      currentChildren.value.push(m);
+      // Reset form
+      form.name = '';
+      form.description = '';
+      form.mediaPreviews = [];
+      form.mediaUrl = '';
+      form.links = [];
+      form.linkInput = '';
+      save();
+      // Resolve the new media immediately
+      await resolveVisibleMedia();
+    }
+
+    function addLink() {
+      const url = form.linkInput.trim();
+      if (url) {
+        form.links.push(url);
+        form.linkInput = '';
+      }
+    }
+
+    function focusMission(mission) {
+      path.value.push(mission.id);
+      save();
+    }
+
+    // Collect all media IDs in a node tree (for cleanup)
+    function collectMediaIds(node) {
+      const ids = [];
+      if (node.media) ids.push(...node.media.filter(m => m.source === 'file').map(m => m.id));
+      for (const child of (node.children || [])) {
+        ids.push(...collectMediaIds(child));
+      }
+      return ids;
+    }
+
+    async function removeMission(mission) {
+      const list = currentChildren.value;
+      const idx = list.findIndex(m => m.id === mission.id);
+      if (idx === -1) return;
+      // Clean up IndexedDB blobs
+      const mediaIds = collectMediaIds(mission);
+      for (const mid of mediaIds) {
+        delete resolvedUrls[mid];
+        await deleteMedia(mid).catch(() => {});
+      }
+      list.splice(idx, 1);
+      save();
+    }
+
+    function completeMission(mission) {
+      removeMission(mission);
+    }
+
+    function navigateTo(index) {
+      if (index < 0) {
+        path.value = [];
+      } else {
+        path.value = path.value.slice(0, index + 1);
+      }
+      save();
+    }
+
+    function navigateUp() {
+      if (path.value.length > 0) {
+        path.value.pop();
+        save();
+      }
+    }
+
+    function isVideoType(type) {
+      return type && type.startsWith('video/');
+    }
+
+    function truncate(str, len) {
+      return str.length > len ? str.slice(0, len) + '...' : str;
+    }
+
+    // ---- Auto-pop (with focus guard) ----
+    let justFocused = false;
+
+    const originalFocus = focusMission;
+    function wrappedFocusMission(mission) {
+      justFocused = true;
+      originalFocus(mission);
+      setTimeout(() => { justFocused = false; }, 100);
+    }
+
+    watch(currentChildren, (val) => {
+      if (justFocused) return;
+      if (path.value.length > 0 && val.length === 0) {
+        setTimeout(() => {
+          if (justFocused) return;
+          if (getChildrenByPath(path.value).length === 0 && path.value.length > 0) {
+            path.value.pop();
+            save();
+          }
+        }, 400);
+      }
+    }, { deep: true });
+
+    return {
+      missions, path, form, showHelp, showFormExtras, resolvedUrls,
+      currentNode, currentChildren, pathNodes,
+      addMission, addMediaUrl, addLink,
+      onFilesSelected, removeFormMedia,
+      focusMission: wrappedFocusMission, removeMission, completeMission,
+      navigateTo, navigateUp,
+      isVideoType, truncate,
+    };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
